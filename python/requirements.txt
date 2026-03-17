@@ -1,0 +1,7 @@
+yfinance==0.2.36
+numpy==1.26.4
+pandas==2.1.4
+tensorflow==2.15.0
+scikit-learn==1.4.0
+flask==3.0.0
+flask-cors==4.0.0

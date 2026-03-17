@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 주가 예측 앱</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">📈</span>
+        <span class="logo-text">AI 주가 예측</span>
+      </div>
+      <div class="header-subtitle">LSTM 딥러닝 기반 주가 예측 시스템</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 검색 섹션 -->
+    <section class="search-section">
+      <div class="search-card">
+        <h2>주식 예측 시작하기</h2>
+        <p class="search-desc">종목 코드를 입력하거나 인기 종목을 선택하세요</p>
+        <div class="search-box">
+          <input
+            type="text"
+            id="tickerInput"
+            placeholder="예: AAPL, TSLA, 005930.KS"
+            autocomplete="off"
+          />
+          <select id="futureDaysSelect">
+            <option value="14">14일 예측</option>
+            <option value="30" selected>30일 예측</option>
+            <option value="60">60일 예측</option>
+            <option value="90">90일 예측</option>
+          </select>
+          <button id="predictBtn" onclick="startPrediction()">
+            <span class="btn-icon">🔮</span> 예측 시작
+          </button>
+        </div>
+        <div class="popular-stocks" id="popularStocks">
+          <!-- JS로 채워짐 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 로딩 -->
+    <section class="loading-section hidden" id="loadingSection">
+      <div class="loading-card">
+        <div class="spinner"></div>
+        <p id="loadingText">LSTM 모델 학습 중...</p>
+        <p class="loading-sub">약 1~2분 소요됩니다</p>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </section>
+
+    <!-- 결과 섹션 -->
+    <section class="result-section hidden" id="resultSection">
+      <!-- 주식 정보 카드 -->
+      <div class="info-cards">
+        <div class="info-card primary" id="stockNameCard">
+          <div class="info-label">종목</div>
+          <div class="info-value" id="stockName">-</div>
+          <div class="info-sub" id="stockTicker">-</div>
+        </div>
+        <div class="info-card">
+          <div class="info-label">현재가</div>
+          <div class="info-value" id="currentPrice">-</div>
+        </div>
+        <div class="info-card" id="predictedCard">
+          <div class="info-label" id="predictedLabel">예측가</div>
+          <div class="info-value" id="predictedPrice">-</div>
+          <div class="info-sub" id="priceChange">-</div>
+        </div>
+        <div class="info-card">
+          <div class="info-label">예측 정확도 (MAPE)</div>
+          <div class="info-value" id="mapeValue">-</div>
+        </div>
+      </div>
+
+      <!-- 지표 카드 -->
+      <div class="metrics-row">
+        <div class="metric-item">
+          <span class="metric-label">MAE</span>
+          <span class="metric-value" id="maeValue">-</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">RMSE</span>
+          <span class="metric-value" id="rmseValue">-</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">예측 기간</span>
+          <span class="metric-value" id="futureDaysValue">-</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">학습 데이터</span>
+          <span class="metric-value">2년치</span>
+        </div>
+      </div>
+
+      <!-- 차트 -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>주가 히스토리 및 LSTM 예측</h3>
+          <div class="legend">
+            <span class="legend-item actual">실제 주가</span>
+            <span class="legend-item test">테스트 예측</span>
+            <span class="legend-item future">미래 예측</span>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="stockChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 예측 테이블 -->
+      <div class="table-card">
+        <h3>미래 예측 데이터</h3>
+        <div class="table-scroll">
+          <table id="predictionTable">
+            <thead>
+              <tr>
+                <th>날짜</th>
+                <th>예측 가격</th>
+                <th>변화율</th>
+                <th>방향</th>
+              </tr>
+            </thead>
+            <tbody id="predictionTableBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <button class="reset-btn" onclick="resetApp()">새로운 예측 시작</button>
+    </section>
+
+    <!-- 에러 -->
+    <section class="error-section hidden" id="errorSection">
+      <div class="error-card">
+        <span class="error-icon">⚠️</span>
+        <p id="errorMessage">오류가 발생했습니다</p>
+        <button onclick="resetApp()">다시 시도</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>AI 주가 예측 앱 | LSTM 딥러닝 모델 | Yahoo Finance 데이터</p>
+    <p class="disclaimer">⚠️ 본 예측은 참고용이며 실제 투자 결정에 사용하지 마세요.</p>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
